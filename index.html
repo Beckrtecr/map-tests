@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map tests</title>
+<meta name="claude:search" content="A library of geography map quizzes and flag quizzes: Washington tribes, counties and cities, US states, capitals and major cities, Central and South America, Europe, Africa, Asia, the Middle East, world capitals, countries of the world, continents and oceans. Each test has a study answer sheet, a numbered label test with or without a word bank, a click-the-map quiz with first, second and third try colors, a typing mode that gives half credit for misspellings, and a speed drill. It works like Seterra or a blank-map quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#14110d);--ink:light-dark(#1e1a14,#f1ebe0);--mute:light-dark(#6b6257,#a89d8e);--sea:light-dark(#cfe3ef,#16303f);--land:light-dark(#f4ede0,#2a241c);--line:light-dark(#8a7f70,#6e6457);--res:#b5651d;--acc:light-dark(#0f5e8c,#5cb6ea);--ok:light-dark(#1d7a3a,#5fd38a);--half:light-dark(#b7791f,#f0b44c);--bad:light-dark(#c0392b,#ff7b6b);--card:light-dark(#fff,#1d1913);--edge:light-dark(#e4dccd,#3a3227);--nb:light-dark(#e6e1d6,#23201b);--mtn:light-dark(#c9bfa8,#4a4236);--soft:light-dark(#f3ede2,#262017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#071621)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.band{background:var(--acc);color:light-dark(#fff,#071621)}
+.band .in{max-width:1240px;margin:auto;padding:28px 20px 26px}
+.band h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800}
+.band p{margin:8px 0 0;font-size:17px;max-width:60ch;opacity:.9}
+.lib{max-width:1240px;margin:auto;padding:22px 20px 50px}
+.find{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.find input{flex:1 1 260px;min-height:46px;border-radius:10px;border:1px solid var(--edge);background:var(--card);padding:0 14px;font-size:16px}
+.find span{color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.tcard{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:16px;min-height:0;font-weight:400;transition:transform .15s,box-shadow .15s}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.tcard .pic{background:var(--sea);height:170px;display:grid;place-items:center;padding:12px}
+.tcard svg{width:100%;height:100%}
+.tcard .pic path{fill:var(--land);stroke:var(--acc);stroke-width:1.2;stroke-linejoin:round}
+.tcard .txt{padding:14px 16px 16px;display:grid;gap:2px}
+.tcard .cat{font-size:13px;color:var(--mute)}
+.tcard b{font-size:20px;line-height:1.2}
+.tcard .meta{font-size:14px;color:var(--mute)}
+.tcard .best{margin-top:8px;font-size:14px;font-weight:600;color:var(--ok)}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.fl img{width:100%;aspect-ratio:4/3;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.add{border:2px dashed var(--edge);border-radius:16px;padding:20px;color:var(--mute);font-size:15px;text-align:center;margin-top:28px}
+.cat{margin-bottom:28px}.cat h2{font-size:22px;margin:0 0 12px}
+</style>
+<div id="home">
+  <div class="band"><div class="in">
+    <h1>Map tests</h1>
+    <p>Every geography test we do each year, in one place. Pick a map to study it, then test yourself with or without a word bank.</p>
+  </div></div>
+  <div class="lib">
+    <div class="find"><input id="q" type="search" placeholder="Search tests" aria-label="Search tests"><span id="cnt"></span></div>
+    <div id="cards"><p>Loading tests…</p></div>
+  </div>
+</div>
+
+<style>
+#quiz header{padding:14px 20px 6px;max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.ttl{display:flex;gap:12px;align-items:center}
+.ttl h1{margin:0;font-size:clamp(24px,3.6vw,38px);line-height:1.05;font-weight:800}
+.back{padding:0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{max-width:1400px;margin:auto;padding:4px 20px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar select{min-height:44px;border-radius:10px;border:1px solid var(--edge);background:var(--card);padding:0 10px;font-size:16px}
+.bar label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--mute);min-height:44px}
+.bar input[type=checkbox]{width:20px;height:20px}
+.sw{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.sw button{border:0;border-radius:0;font-size:15px}
+.sw button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#071621)}
+main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:901px){main>section:first-child{position:sticky;top:10px}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--edge);touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+#map{display:block;width:100%;height:auto;max-height:80vh;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:70%}
+.zoom button{width:44px;padding:0;font-size:20px}
+.zoom button.wide{width:auto;padding:0 10px;font-size:13px}
+@media(max-width:600px){.zoom button{min-height:34px;width:34px}.zoom button.wide{width:auto;font-size:12px;padding:0 8px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:2px solid var(--edge);background:var(--card);text-align:left;min-height:0;font-weight:400;position:relative}
+.fcard img{width:100%;aspect-ratio:4/3;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.fcard b{font-size:14px;line-height:1.2}.fcard small{font-size:12px;color:var(--mute)}
+.fcard .fn{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+.fcard.on{border-color:var(--acc)}.fcard.ok{border-color:var(--ok)}.fcard.half{border-color:var(--half)}.fcard.bad{border-color:var(--bad)}
+.fcard.ok .fn{background:var(--ok);border-color:var(--ok);color:#fff}.fcard.half .fn{background:var(--half);border-color:var(--half);color:#fff}.fcard.bad .fn{background:var(--bad);border-color:var(--bad);color:#fff}
+.fbig{grid-column:1/-1;max-width:520px;margin:auto;width:100%}
+.fbig img{width:100%;aspect-ratio:4/3;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
+:root{--q1:var(--ok);--q2:#e8b10e;--q3:#e67e22;--q4:var(--bad)}
+.qban{position:absolute;left:10px;top:10px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none;max-width:70%}
+.qban.qtop{position:sticky;top:8px;z-index:5;display:inline-block;margin-bottom:10px}
+#tip{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:8px;font-weight:800;font-size:15px;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px));box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.qcounts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute)}
+.qcounts i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.qcounts .c1 i{background:var(--q1)}.qcounts .c2 i{background:var(--q2)}.qcounts .c3 i{background:var(--q3)}.qcounts .c4 i{background:var(--q4)}
+.qcounts b{color:var(--ink)}
+.hit{fill:var(--card);stroke:var(--ink);cursor:pointer}
+.qmode .area,.qmode .rsv{cursor:pointer}
+.area.q1,.rsv.q1,.hit.q1{fill:var(--q1)!important}.area.q2,.rsv.q2,.hit.q2{fill:var(--q2)!important}.area.q3,.rsv.q3,.hit.q3{fill:var(--q3)!important}.area.q4,.rsv.q4,.hit.q4{fill:var(--q4)!important}
+.qmode .area:hover:not(.q1):not(.q2):not(.q3):not(.q4){fill:color-mix(in srgb,var(--acc) 25%,var(--land))!important}
+.area.flash,.rsv.flash,.hit.flash{animation:fl .5s ease-in-out infinite alternate}
+@keyframes fl{from{fill:var(--q4)}to{fill:var(--land)}}
+.area.wrong,.hit.wrong,.rsv.wrong{fill:#888!important}
+.fcard.q1{background:color-mix(in srgb,var(--q1) 35%,var(--card));border-color:var(--q1)}.fcard.q2{background:color-mix(in srgb,var(--q2) 35%,var(--card));border-color:var(--q2)}.fcard.q3{background:color-mix(in srgb,var(--q3) 35%,var(--card));border-color:var(--q3)}.fcard.q4{background:color-mix(in srgb,var(--q4) 35%,var(--card));border-color:var(--q4)}
+.fcard.flash{animation:ff .5s ease-in-out infinite alternate}@keyframes ff{from{border-color:var(--q4);background:color-mix(in srgb,var(--q4) 40%,var(--card))}to{border-color:var(--edge)}}
+.fcard.wrong{opacity:.5}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.nb{fill:var(--nb);stroke:var(--line);stroke-width:.6}
+.land{fill:var(--land);stroke:var(--line);stroke-width:1.3}
+.range{fill:none;stroke:var(--mtn);stroke-width:34;stroke-linecap:round;stroke-linejoin:round;opacity:.45}
+.mtnarea{fill:var(--mtn);opacity:.45}
+.river{fill:none;stroke:var(--acc);stroke-width:2.6;opacity:.6;stroke-linejoin:round}
+.feat{fill:var(--mute);font-size:15px;font-style:italic;text-anchor:middle}
+.cty{fill:var(--mute);font-size:14px;font-weight:700;letter-spacing:3px;text-anchor:middle;opacity:.7}
+.area{stroke:var(--line);stroke-width:.8;stroke-linejoin:round;fill:var(--land);cursor:pointer}
+.col .area{fill:color-mix(in srgb,var(--rc) 22%,var(--land))}
+.area.hot{fill:var(--acc)!important;opacity:.85}
+.area.ok{fill:color-mix(in srgb,var(--ok) 45%,var(--land))!important}
+.area.half{fill:color-mix(in srgb,var(--half) 50%,var(--land))!important}
+.area.bad{fill:color-mix(in srgb,var(--bad) 40%,var(--land))!important}
+.rsv{fill:var(--res);stroke:light-dark(#7a3f0d,#e0a066);stroke-width:1.2;stroke-linejoin:round;opacity:.9}
+.dot{fill:var(--res);stroke:#fff;stroke-width:1.5}
+.adot{fill:var(--ink);stroke:var(--land)}
+.water{fill:light-dark(#9cc9e6,#24506b);stroke:light-dark(#4f8fbd,#5d9fca);stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+#waterL,#cityL{pointer-events:none}
+.globe{fill:var(--sea);stroke:var(--line);stroke-width:1}
+.grat{fill:none;stroke:var(--ink);stroke-width:.5;opacity:.12}
+.states{stroke-width:.7}
+.kpt .dot{fill:var(--bad);stroke:#fff}
+.grat,.globe{vector-effect:non-scaling-stroke}
+.nb,.land,.area,.rsv,.river{vector-effect:non-scaling-stroke}
+.badge circle,.badge rect{fill:var(--card);stroke:var(--ink)}
+.col .badge circle,.col .badge rect{stroke:var(--rc)}
+.badge.lab rect{fill:var(--ink)}.badge.lab text{fill:var(--bg);font-weight:700}
+.col .badge.lab rect{fill:var(--rc)}.col .badge.lab text{fill:#fff}
+.badge text{font-weight:800;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.badge{cursor:pointer}
+#badges{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.badge.ok circle{fill:var(--ok);stroke:var(--ok)}.badge.half circle{fill:var(--half);stroke:var(--half)}.badge.bad circle{fill:var(--bad);stroke:var(--bad)}
+.badge.ok text,.badge.half text,.badge.bad text{fill:#fff}
+.badge.on circle,.badge.on rect{stroke:var(--acc)!important;stroke-width:4px}
+.lead{stroke:var(--ink);opacity:.65}
+.col .lead{stroke:var(--rc)}
+.pulse{fill:none;stroke:var(--acc);animation:p 1.2s ease-out infinite}
+@keyframes p{from{opacity:1}to{opacity:.1}}
+</style>
+<div id="tip" hidden></div>
+<div id="quiz" hidden>
+<header>
+  <div class="ttl"><button class="back" id="back" aria-label="Back to all tests">&larr; Tests</button><h1 id="qTitle">Map test</h1></div>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button id="mStudy" aria-pressed="true">Study (answer sheet)</button>
+    <button id="mTest" aria-pressed="false">Label</button>
+    <button id="mQuiz" aria-pressed="false">Quiz</button>
+    <button id="mDrill" aria-pressed="false">Speed drill</button>
+  </div>
+</header>
+<div class="bar">
+  <div class="sw" id="bankSw" role="group" aria-label="Answer style">
+    <button id="bOn" aria-pressed="true">Word bank</button>
+    <button id="bOff" aria-pressed="false">No word bank (type it)</button>
+  </div>
+  <select id="region" aria-label="Region"></select>
+  <button id="shuffle">New numbers</button>
+  <label><input type="checkbox" id="colors" checked> Region colors</label>
+  <label id="citL"><input type="checkbox" id="cities"> Cities</label>
+  <label id="watL"><input type="checkbox" id="water"> Rivers &amp; lakes</label>
+</div>
+<main>
+<section>
+  <div class="qban qtop" id="qBanF" hidden></div>
+  <div id="flagBox" class="fgrid" hidden></div>
+  <div class="mapbox" id="mapBox">
+    <svg id="map" role="img" aria-label="Quiz map"></svg>
+    <div class="zoom" id="zoomBox"></div>
+    <div class="qban" id="qBan" hidden></div>
+  </div>
+  <p class="hint" id="mapHint">Drag to move the map, use the buttons to zoom. In the test, tap a number to jump to its answer box.</p>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 8px;font-size:20px}
+.sub{color:var(--mute);font-size:15px;margin:0 0 10px}
+.score{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.score b{font-size:34px;line-height:1}
+.score span{color:var(--mute)}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin:10px 0}
+.row{display:flex;gap:6px;align-items:flex-start}
+.num{flex:none;width:34px;height:40px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:800}
+.row select,.row input{width:100%;min-height:40px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);font-size:16px;padding:0 8px}
+.row.ok select,.row.ok input{border:2px solid var(--ok)}.row.half input{border:2px solid var(--half)}.row.bad select,.row.bad input{border:2px solid var(--bad)}
+.fix{font-size:12px;display:block;line-height:1.3;margin-top:2px}
+.row.bad .fix{color:var(--bad)}.row.half .fix{color:var(--half)}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:38px;padding:0 10px;border-radius:999px;font-weight:600;font-size:14px}
+.chip.used{opacity:.35;text-decoration:line-through}
+.chip.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chip.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:24px;font-weight:600;margin:6px 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.half{color:var(--half)}
+.typer{display:flex;gap:8px;margin-top:8px}
+.typer input{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);padding:0 12px;font-size:17px}
+.reg{margin:14px 0 4px;font-size:15px;font-weight:800;display:flex;gap:8px;align-items:center}
+.reg i{width:12px;height:12px;border-radius:50%;background:var(--rc)}
+.item{display:block;width:100%;text-align:left;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid transparent;background:none;font-weight:400;line-height:1.3}
+.item:hover,.item.on{background:var(--soft);border-color:var(--edge)}
+.item b{display:block;font-weight:700}.item small{color:var(--mute);font-size:13px}
+.rule{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="panel">
+  <div id="study">
+    <h2>Answer sheet</h2>
+    <p class="sub">Every answer, grouped by region. Tap a name to find it.</p>
+    <div id="sheet"></div>
+  </div>
+  <div id="test" hidden>
+    <h2>Answer boxes</h2>
+    <div class="score"><b id="tScore">–</b><span id="tNote">Fill the boxes, then check.</span></div>
+    <div class="answers" id="answers"></div>
+    <div class="acts">
+      <button class="pri" id="check">Check answers</button>
+      <button id="reveal">Show answers</button>
+      <button id="clear">Clear</button>
+    </div>
+    <p class="rule" id="tRule"></p>
+    <div id="tBankWrap"><h2 style="margin-top:18px">Word bank</h2><div class="bank" id="tBank"></div></div>
+  </div>
+  <div id="qz" hidden>
+    <h2>Click on: <span id="qName" style="color:var(--acc)">—</span></h2>
+    <div class="score"><b id="qScore">0%</b><span id="qNote"></span></div>
+    <div class="qcounts"><span class="c1"><i></i>First try <b id="qc1">0</b></span><span class="c2"><i></i>Second try <b id="qc2">0</b></span><span class="c3"><i></i>Third try <b id="qc3">0</b></span><span class="c4"><i></i>Missed <b id="qc4">0</b></span></div>
+    <div class="msg" id="qMsg" aria-live="polite"></div>
+    <div class="acts"><button class="pri" id="qRestart">Restart</button><button id="qSay">Say it again</button></div>
+    <label class="rule" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="qVoice" checked style="width:20px;height:20px"> Read the names out loud</label>
+    <select id="qVoiceSel" aria-label="Voice" hidden style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--edge);background:var(--card);padding:0 10px;font-size:16px"></select>
+    <p class="rule">Green = first try, yellow = second, orange = third. After three misses the right one flashes red until you click it.</p>
+  </div>
+  <div id="drill" hidden>
+    <h2>Which one is <span id="dNum">#</span>?</h2>
+    <div class="score"><b id="dScore">0</b><span id="dNote"></span></div>
+    <div class="msg" id="dMsg" aria-live="polite"></div>
+    <div class="bank" id="dBank"></div>
+    <form class="typer" id="dType" hidden><input id="dIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type the name" aria-label="Your answer"><button class="pri">Enter</button></form>
+    <div class="acts"><button id="skip">Skip</button><button id="dReset">Restart</button></div>
+    <p class="rule">Typed answers: right spelling = 1 point, close misspelling = ½ point.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const svg = $('map');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => +v || 0;
+const pts = a => a.map(p => num(p[0]) + ',' + num(p[1])).join(' ');
+const safeD = d => String(d || '').replace(/[^MLZHVCQAmlzhvcqa0-9.,\-\s]/g, '');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const flagSrc = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg));
+const store = {get(k) { try { return JSON.parse(localStorage.getItem('mt:' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('mt:' + k, JSON.stringify(v)); } catch (e) {} }};
+
+/* ---------- spelling grade: exact = 1, close = 0.5, else 0 ---------- */
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’ʼ`]/g, "'").replace(/\s+/g, ' ').trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; let prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function grade(input, it) {
+  const v = norm(input); if (!v) return 0;
+  const names = [it.n, ...(it.alt || [])].map(norm);
+  if (names.includes(v)) return 1;
+  if (T.items.some(o => o !== it && [o.n, ...(o.alt || [])].map(norm).includes(v))) return 0;
+  const loose = s => s.replace(/[^a-z0-9]/g, '');
+  return names.some(nm => { const d = lev(loose(v), loose(nm)); return v.length >= 2 && d <= Math.max(1, Math.floor(loose(nm).length * .3)); }) ? .5 : 0;
+}
+const fmt = x => (x % 1 ? Math.floor(x) + '½' : String(x)).replace(/^0½/, '½');
+
+/* ---------- library ---------- */
+let LIB = [], T = null;
+async function loadLib() {
+  try { LIB = await (await fetch('tests/index.json')).json(); } catch (e) { $('cards').innerHTML = '<p>Could not load the tests.</p>'; return; }
+  drawCards();
+}
+function drawCards() {
+  const q = norm($('q').value), list = LIB.filter(t => !q || norm(t.title + ' ' + t.sub + ' ' + t.cat).includes(q));
+  $('cnt').textContent = `${list.length} test${list.length === 1 ? '' : 's'}`;
+  const card = t => {
+    const b1 = store.get(t.id + ':bank'), b2 = store.get(t.id + ':type'), b3 = store.get(t.id + ':quiz'), best = [b3 != null && `Quiz ${b3}%`, b1 != null && `Word bank ${b1}%`, b2 != null && `Typed ${b2}%`].filter(Boolean).join(' · ');
+    return `<button class="tcard" data-id="${esc(t.id)}"><div class="pic">${t.flags ? `<div class="fl">${t.flags.map(f => `<img alt="" src="${flagSrc(f)}">`).join('')}</div>` : `<svg viewBox="0 0 ${num(t.tw)} ${num(t.th)}" aria-hidden="true"><path d="${safeD(t.thumb)}"/></svg>`}</div><div class="txt"><span class="cat">${esc(t.cat)}</span><b>${esc(t.title)}</b><span class="meta">${esc(t.sub)}${t.flags ? '' : ` · ${num(t.n)} on the map`}</span>${best ? `<span class="best">Best: ${esc(best)}</span>` : ''}</div></button>`;
+  };
+  const cats = [...new Set(list.map(t => t.cat))];
+  $('cards').innerHTML = cats.map(c => `<section class="cat"><h2>${esc(c)}</h2><div class="grid">${list.filter(t => t.cat === c).map(card).join('')}</div></section>`).join('') + (q ? '' : `<div class="add">More tests get added here as the year goes on.</div>`);
+}
+$('q').oninput = drawCards;
+$('cards').onclick = e => { const c = e.target.closest('.tcard'); if (c) location.hash = c.dataset.id; };
+$('back').onclick = () => { location.hash = ''; };
+
+async function route() {
+  const id = location.hash.slice(1);
+  if (!id || !LIB.some(t => t.id === id)) { $('home').hidden = false; $('quiz').hidden = true; drawCards(); document.title = 'Map tests'; return; }
+  $('home').hidden = true; $('quiz').hidden = false;
+  if (!T || T.id !== id) {
+    $('qTitle').textContent = 'Loading…'; svg.innerHTML = '';
+    try { T = await (await fetch(`tests/${id}.json`)).json(); } catch (e) { $('qTitle').textContent = 'Could not load this test'; return; }
+    openTest();
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- quiz state ---------- */
+const colOf = it => esc(it.col || COL[it.g]);
+let mode = 'study', bank = true, region = 'all', active = [], numOf = new Map(), byNum = [], checked = false, focusN = null, vb, COL = {};
+const unitsPerPx = () => Math.max(vb.w / (svg.clientWidth || T.W), vb.h / (svg.clientHeight || T.H));
+
+function openTest() {
+  document.title = T.title + ' · Map tests';
+  $('qTitle').textContent = T.title;
+  COL = Object.fromEntries(T.groups.map(g => [g[0], g[1]]));
+  $('region').innerHTML = `<option value="all">All ${T.items.length}</option>` + T.groups.map(g => `<option>${esc(g[0])}</option>`).join('');
+  $('region').hidden = T.groups.length < 2;
+  region = 'all'; focusN = null;
+  $('map').parentElement.style.background = T.layers.some(l => l.c === 'globe') ? 'var(--card)' : '';
+  vb = {x: 0, y: 0, w: T.W, h: T.H};
+  svg.setAttribute('viewBox', `0 0 ${T.W} ${T.H}`);
+  $('citL').hidden = !(T.layers.some(l => l.t === 'cities') || (T.extras && T.extras.cities && T.extras.cities.length));
+  $('watL').hidden = !(T.extras && T.extras.water);
+  $('zoomBox').innerHTML = `<button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button>` + (T.zooms || []).map((z, i) => `<button class="wide" data-z="${i}">${esc(z.n)}</button>`).join('') + `<button class="wide" data-z="all">Whole map</button>`;
+  const FL = T.kind === 'flags';
+  $('flagBox').hidden = !FL; $('mapBox').hidden = FL; $('mapHint').hidden = FL; $('colors').parentElement.hidden = FL;
+  if (FL) { T.W = 1000; T.H = 640; T.items.forEach(it => { it.p = [0, 0]; it.src = flagSrc(it.svg); }); }
+  svg.classList.toggle('kpt', T.kind === 'point');
+  if (!FL) drawBase(); else svg.innerHTML = '<g id="cityL"></g><g id="adots"></g><g id="leads"></g><g id="pulse"></g><g id="badges"></g>';
+  setup(); setMode('study');
+}
+
+function drawBase() {
+  const W = T.W, H = T.H;
+  const mtn = (x, y) => `<path d="M${x - 9} ${y + 6}L${x} ${y - 8}L${x + 9} ${y + 6}Z" fill="var(--mtn)" stroke="var(--line)" stroke-width=".8"/><path d="M${x - 3} ${y - 3.3}L${x} ${y - 8}L${x + 3} ${y - 3.3}Z" fill="#fff" opacity=".85"/><text x="${x}" y="${y + 17}" font-size="10.5" fill="var(--mute)" text-anchor="middle">`;
+  const L = T.layers.map(l => {
+    const c = esc(l.c || '');
+    if (l.t === 'path') return `<path class="${c}" d="${safeD(l.d)}"${l.c === 'land' ? ' filter="url(#sh)"' : ''}/>` + (l.c === 'land' ? `<path d="${safeD(l.d)}" fill="url(#hill)"/>` : '');
+    if (l.t === 'line') return `<polyline class="${c}" points="${pts(l.pts)}"/>`;
+    if (l.t === 'circle') return `<circle class="${c}" cx="${num(l.p[0])}" cy="${num(l.p[1])}" r="${num(l.r)}"/>`;
+    if (l.t === 'peak') return mtn(num(l.p[0]), num(l.p[1])) + esc(l.s) + '</text>';
+    if (l.t === 'text') return `<text class="${c}" x="${num(l.p[0])}" y="${num(l.p[1])}" transform="rotate(${num(l.a)} ${num(l.p[0])} ${num(l.p[1])})">${esc(l.s)}</text>`;
+    return '';
+  }).join('');
+  const shapes = T.items.map((it, i) => it.d
+    ? `<path class="${T.kind === 'area' ? 'area' : 'rsv'}" data-i="${i}" style="--rc:${colOf(it)}" d="${safeD(it.d)}"/>`
+    : `<circle class="dot" cx="${num(it.p[0])}" cy="${num(it.p[1])}" r="5"/>`).join('');
+  svg.innerHTML = `<defs>
+ <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".25"/></filter>
+ <radialGradient id="hill" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></radialGradient>
+</defs><rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="${T.layers.some(l => l.c === 'globe') ? 'var(--card)' : 'var(--sea)'}"/>${L}<g filter="url(#sh)">${shapes}</g>
+<g transform="translate(${W - 50} ${50})"><circle r="20" fill="var(--card)" stroke="var(--line)"/><path d="M0 -15L6 4L0 0L-6 4Z" fill="var(--ink)"/><text y="14" font-size="10" font-weight="800" text-anchor="middle" fill="var(--ink)">N</text></g>
+<g id="waterL"></g><g id="cityL"></g><g id="adots"></g><g id="leads"></g><g id="pulse"></g><g id="badges"></g>`;
+  drawWater();
+}
+function drawWater() { const g = $('waterL'); if (g) g.innerHTML = $('water').checked && T.extras && T.extras.water ? `<path class="water" d="${safeD(T.extras.water)}"/>` : ''; }
+
+function setup() {
+  active = T.items.filter(t => region === 'all' || t.g === region);
+  const order = shuffle(active);
+  numOf = new Map(); byNum = [];
+  order.forEach((t, i) => { numOf.set(t.n, i + 1); byNum[i + 1] = t; });
+  checked = false;
+  buildSheet(); buildTest(); startDrill(); startQuiz(); layout();
+}
+
+/* ---------- labels: fixed screen size, pushed apart, leader lines to their spot ---------- */
+function layout() {
+  if (!T) return;
+  if (T.kind === 'flags') return renderFlags();
+  if (mode === 'quiz') return renderQuizMap();
+  const u = unitsPerPx(), study = mode === 'study', fs = (study ? 11.5 : 14) * u, W = T.W, H = T.H;
+  const pad = vb.w * .08, vis = active.filter(t => t.p[0] >= vb.x - pad && t.p[0] <= vb.x + vb.w + pad && t.p[1] >= vb.y - pad && t.p[1] <= vb.y + vb.h + pad);
+  const nodes = vis.map(t => {
+    const w = study ? (t.n.length * 6.6 + 12) * u : 26 * u, h = (study ? 20 : 26) * u;
+    const off = t.fix ? [0, 0] : study ? [w / 2 + 9 * u, 0] : [0, -(h / 2 + 9 * u)];
+    return {t, w, h, ax: t.p[0], ay: t.p[1], ox: off[0], oy: off[1], x: t.p[0] + off[0], y: t.p[1] + off[1], fix: !!t.fix && !study};
+  });
+  const gap = 3 * u, L = vb.x + 4 * u, R = vb.x + vb.w - 4 * u, Tp = vb.y + 4 * u, B = vb.y + vb.h - 4 * u;
+  const inView = n => n.ax >= vb.x && n.ax <= vb.x + vb.w && n.ay >= vb.y && n.ay <= vb.y + vb.h;
+  const ITER = nodes.length > 90 ? 160 : nodes.length > 45 ? 260 : 420, SET = Math.round(ITER * .72);
+  for (let it = 0; it < ITER; it++) {
+    const settle = it >= SET;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j]; if (a.fix && b.fix) continue;
+      const dx = a.x - b.x, dy = a.y - b.y, ox = (a.w + b.w) / 2 + gap - Math.abs(dx), oy = (a.h + b.h) / 2 + gap - Math.abs(dy);
+      if (ox > 0 && oy > 0) {
+        const ka = a.fix ? 0 : b.fix ? 1 : .5, kb = 1 - ka;
+        if (ox < oy * 1.6) { const s = (dx >= 0 ? 1 : -1) * ox; a.x += s * ka; b.x -= s * kb; } else { const s = (dy >= 0 ? 1 : -1) * oy; a.y += s * ka; b.y -= s * kb; }
+      }
+    }
+    for (const a of nodes) {
+      if (a.fix) continue;
+      if (!settle) for (const q of nodes) {
+        if (q === a || q.t.fix) continue;
+        const dx = a.x - q.ax, dy = a.y - q.ay, ox = a.w / 2 + 5 * u - Math.abs(dx), oy = a.h / 2 + 5 * u - Math.abs(dy);
+        if (ox > 0 && oy > 0) { if (ox < oy) a.x += (dx >= 0 ? 1 : -1) * ox * .5; else a.y += (dy >= 0 ? 1 : -1) * oy * .5; }
+      }
+      if (!settle) { a.x += (a.ax + a.ox - a.x) * .06; a.y += (a.ay + a.oy - a.y) * .06; }
+      if (inView(a)) { a.x = Math.min(R - a.w / 2, Math.max(L + a.w / 2, a.x)); a.y = Math.min(B - a.h / 2, Math.max(Tp + a.h / 2, a.y)); }
+    }
+  }
+  let hid = 0;
+  for (const n of nodes) { n.hide = !n.fix && nodes.length > 40 && Math.hypot(n.x - n.ax, n.y - n.ay) / u > 85; hid += n.hide; }
+  $('mapHint').textContent = hid ? `${hid} label${hid > 1 ? 's are' : ' is'} hidden because the map is crowded here. Zoom in or use the zoom buttons to see them.` : 'Drag to move the map, use the buttons to zoom. In the test, tap a number to jump to its answer box.';
+  $('leads').innerHTML = nodes.filter(n => !n.fix && !n.hide && (Math.abs(n.x - n.ax) > n.w / 2 || Math.abs(n.y - n.ay) > n.h / 2)).map(n => {
+    const ex = Math.min(n.x + n.w / 2, Math.max(n.x - n.w / 2, n.ax)), ey = Math.min(n.y + n.h / 2, Math.max(n.y - n.h / 2, n.ay));
+    return `<line class="lead" style="--rc:${colOf(n.t)}" x1="${n.ax}" y1="${n.ay}" x2="${ex}" y2="${ey}" stroke-width="${1.3 * u}"/>`;
+  }).join('');
+  $('badges').innerHTML = nodes.filter(n => !n.hide).map(n => {
+    const k = numOf.get(n.t.n), shape = study
+      ? `<rect x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" rx="${6 * u}" stroke-width="${1.5 * u}"/><text font-size="${fs}">${esc(n.t.n)}</text>`
+      : `<circle r="${n.w / 2}" stroke-width="${2.5 * u}"/><text font-size="${fs}">${k}</text>`;
+    return `<g class="badge${study ? ' lab' : ''}" style="--rc:${colOf(n.t)}" data-n="${k}" data-t="${esc(n.t.n)}" transform="translate(${n.x} ${n.y})">${shape}</g>`;
+  }).join('');
+  $('adots').innerHTML = T.kind === 'area' ? vis.filter(t => !t.fix).map(t => `<circle class="adot" cx="${t.p[0]}" cy="${t.p[1]}" r="${3 * u}" stroke-width="${u}"/>`).join('') : '';
+  drawCities(u);
+  paint();
+}
+
+function renderFlags() {
+  const box = $('flagBox');
+  if (mode === 'quiz') { box.innerHTML = QZ.cards.map(it => `<button class="fcard" data-t="${esc(it.n)}"><img alt="" src="${it.src}"></button>`).join(''); paint(); return; }
+  if (mode === 'drill') { const it = byNum[cur]; box.innerHTML = it ? `<div class="fbig"><img alt="Flag number ${cur}" src="${it.src}"></div>` : ''; return; }
+  const list = mode === 'study' ? active.slice().sort((a, b) => a.n.localeCompare(b.n)) : byNum.slice(1);
+  box.innerHTML = list.map(it => mode === 'study'
+    ? `<button class="fcard" data-t="${esc(it.n)}"><img alt="" src="${it.src}"><b>${esc(it.n)}</b>${it.h ? `<small>${esc(it.h)}</small>` : ''}</button>`
+    : `<button class="fcard" data-n="${numOf.get(it.n)}" data-t="${esc(it.n)}"><span class="fn">${numOf.get(it.n)}</span><img alt="Flag number ${numOf.get(it.n)}" src="${it.src}"></button>`).join('');
+  paint();
+}
+$('flagBox').addEventListener('click', e => {
+  const c = e.target.closest('.fcard'); if (!c) return;
+  if (mode === 'quiz') return quizClick(T.items.find(x => x.n === c.dataset.t), c);
+  if (mode === 'study') return focusItem(c.dataset.t, true);
+  if (mode === 'test') { const f = field(+c.dataset.n); if (f) { f.focus(); f.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } }
+});
+function drawCities(u) {
+  const list = (T.extras && T.extras.cities) || ((T.layers.find(l => l.t === 'cities') || {}).list) || [];
+  $('cityL').innerHTML = $('cities').checked ? list.map(c => `<g><circle cx="${num(c.p[0])}" cy="${num(c.p[1])}" r="${3 * u}" fill="var(--ink)" stroke="var(--land)" stroke-width="${u}"/><text x="${num(c.p[0]) + 5 * u}" y="${num(c.p[1]) + 4 * u}" font-size="${11.5 * u}" font-weight="600" fill="var(--ink)" stroke="var(--land)" stroke-width="${3 * u}" paint-order="stroke">${esc(c.n)}</text></g>`).join('') : '';
+}
+function paint() {
+  if (!T) return;
+  if (T.kind === 'flags') {
+    for (const c of $('flagBox').querySelectorAll('.fcard')) {
+      c.classList.remove('ok', 'half', 'bad', 'on');
+      if (mode === 'study' && c.dataset.t === focusN) c.classList.add('on');
+      if (mode === 'quiz') { c.classList.remove('q1', 'q2', 'q3', 'q4', 'flash'); const q = qClass(T.items.find(x => x.n === c.dataset.t)); if (q) c.classList.add(q); }
+      if (mode === 'test' && checked) { const g = scoreOf(+c.dataset.n); c.classList.add(g === 1 ? 'ok' : g === .5 ? 'half' : 'bad'); }
+    }
+    return;
+  }
+  svg.classList.toggle('col', $('colors').checked);
+  svg.classList.toggle('qmode', mode === 'quiz');
+  if (mode === 'quiz') {
+    for (const el of svg.querySelectorAll('.area,.rsv,.hit')) {
+      const it = T.items[el.dataset.i]; if (!it) continue;
+      el.classList.remove('q1', 'q2', 'q3', 'q4', 'flash', 'hot', 'ok', 'half', 'bad');
+      const q = qClass(it); if (q) el.classList.add(q);
+      if (el.classList.contains('area')) el.style.opacity = active.includes(it) ? '' : '.45';
+    }
+    $('pulse').innerHTML = '';
+    return;
+  }
+  for (const el of svg.querySelectorAll('.q1,.q2,.q3,.q4,.flash')) el.classList.remove('q1', 'q2', 'q3', 'q4', 'flash');
+  const res = k => { if (mode !== 'test' || !checked) return ''; const g = scoreOf(k); return g === 1 ? 'ok' : g === .5 ? 'half' : 'bad'; };
+  for (const g of $('badges').children) {
+    const k = +g.dataset.n; g.classList.remove('ok', 'half', 'bad', 'on');
+    const r = res(k); if (r) g.classList.add(r);
+    if ((mode === 'drill' && k === cur) || (mode === 'study' && g.dataset.t === focusN)) g.classList.add('on');
+  }
+  const target = mode === 'drill' ? byNum[cur] : mode === 'study' ? T.items.find(x => x.n === focusN) : null;
+  for (const p of svg.querySelectorAll('.area')) {
+    const it = T.items[p.dataset.i], k = numOf.get(it.n);
+    p.classList.remove('hot', 'ok', 'half', 'bad');
+    if (it === target) p.classList.add('hot');
+    const r = k ? res(k) : ''; if (r) p.classList.add(r);
+    p.style.opacity = active.includes(it) ? '' : '.45';
+  }
+  const u = unitsPerPx();
+  $('pulse').innerHTML = target ? `<circle class="pulse" cx="${target.p[0]}" cy="${target.p[1]}" r="${14 * u}" stroke-width="${3 * u}"/>` : '';
+}
+
+/* ---------- study ---------- */
+function buildSheet() {
+  $('sheet').innerHTML = T.groups.filter(g => region === 'all' || g[0] === region).map(g => `<div class="reg" style="--rc:${esc(g[1])}"><i></i>${esc(g[0])}</div>` +
+    active.filter(t => t.g === g[0]).sort((a, b) => a.n.localeCompare(b.n)).map(t => `<button class="item${t.n === focusN ? ' on' : ''}" data-t="${esc(t.n)}"><b>${t.col ? `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:${colOf(t)}"></i>` : ''}${esc(t.n)}</b>${t.h ? `<small>${esc(t.h)}</small>` : ''}</button>`).join('')).join('');
+}
+function focusItem(n, scroll) {
+  focusN = focusN === n ? null : n;
+  if (T.kind === 'flags' && focusN) { const c = [...$('flagBox').querySelectorAll('.fcard')].find(x => x.dataset.t === focusN); if (c && !scroll) c.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  for (const b of $('sheet').querySelectorAll('.item')) { b.classList.toggle('on', b.dataset.t === focusN); if (scroll && b.dataset.t === focusN) b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  paint();
+}
+$('sheet').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) focusItem(b.dataset.t, false); });
+
+/* ---------- full test ---------- */
+const field = k => $('a' + k);
+function scoreOf(k) { const f = field(k); return f ? (bank ? (f.value === byNum[k].n ? 1 : 0) : grade(f.value, byNum[k])) : 0; }
+function buildTest() {
+  const names = active.map(t => t.n).sort();
+  $('answers').innerHTML = byNum.slice(1).map((t, i) => `<div class="row" id="r${i + 1}"><span class="num">${i + 1}</span><div style="flex:1">${bank
+    ? `<select id="a${i + 1}" aria-label="Answer for number ${i + 1}"><option value="">—</option>${names.map(n => `<option>${esc(n)}</option>`).join('')}</select>`
+    : `<input id="a${i + 1}" aria-label="Answer for number ${i + 1}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`}<span class="fix"></span></div></div>`).join('');
+  $('tBank').innerHTML = names.map(n => `<button class="chip" data-w="${esc(n)}">${esc(n)}</button>`).join('');
+  $('tBankWrap').hidden = !bank;
+  $('tRule').textContent = bank ? '' : 'Type each name. Right spelling = 1 point. Close misspelling = ½ point. Capital letters don’t matter.';
+  $('tScore').textContent = '–'; $('tNote').textContent = 'Fill the boxes, then check.';
+}
+function syncBank() {
+  const used = new Set([...$('answers').querySelectorAll('select')].map(s => s.value).filter(Boolean));
+  for (const c of $('tBank').children) c.classList.toggle('used', used.has(c.dataset.w));
+}
+let pickTarget = 1;
+$('answers').addEventListener('change', e => { if (checked) unCheck(); syncBank(); if (bank) pickTarget = +e.target.id.slice(1) + 1; });
+$('answers').addEventListener('input', () => { if (checked) unCheck(); });
+$('answers').addEventListener('focusin', e => { if (/^a\d+$/.test(e.target.id)) pickTarget = +e.target.id.slice(1); });
+$('answers').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const n = field(+e.target.id.slice(1) + 1); if (n) n.focus(); else $('check').focus(); } });
+$('tBank').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  let k = pickTarget; if (!field(k) || field(k).value) { k = byNum.findIndex((t, i) => i > 0 && !field(i).value); if (k < 1) return; }
+  field(k).value = c.dataset.w; if (checked) unCheck(); syncBank();
+  const next = byNum.findIndex((t, i) => i > k && !field(i).value); pickTarget = next > 0 ? next : k;
+});
+function unCheck() { checked = false; $('answers').querySelectorAll('.row').forEach(r => { r.classList.remove('ok', 'half', 'bad'); r.querySelector('.fix').textContent = ''; }); paint(); }
+function check() {
+  let pts2 = 0; checked = true;
+  byNum.slice(1).forEach((t, i) => {
+    const k = i + 1, g = scoreOf(k), row = $('r' + k); pts2 += g;
+    row.classList.remove('ok', 'half', 'bad'); row.classList.add(g === 1 ? 'ok' : g === .5 ? 'half' : 'bad');
+    row.querySelector('.fix').textContent = g === .5 ? 'Spelling: ' + t.n : '';
+  });
+  const n = active.length, pct = Math.round(pts2 / n * 100);
+  $('tScore').textContent = `${fmt(pts2)}/${n}`;
+  $('tNote').textContent = pts2 === n ? 'Perfect. Hit New numbers and go again.' : `${pct}%. ${bank ? 'Red boxes are wrong.' : 'Yellow = half point for spelling, red = wrong.'}`;
+  if (region === 'all') { const key = T.id + ':' + (bank ? 'bank' : 'type'), old = store.get(key); if (old == null || pct > old) store.set(key, pct); }
+  paint();
+}
+$('check').onclick = check;
+$('reveal').onclick = () => { check(); byNum.slice(1).forEach((t, i) => { const k = i + 1; if (scoreOf(k) === 0) $('r' + k).querySelector('.fix').textContent = '→ ' + t.n; }); };
+$('clear').onclick = () => { $('answers').querySelectorAll('select,input').forEach(s => s.value = ''); unCheck(); syncBank(); pickTarget = 1; $('tScore').textContent = '–'; $('tNote').textContent = 'Fill the boxes, then check.'; };
+
+/* ---------- speed drill: missed ones come back ---------- */
+let queue = [], cur = 0, got = 0, tries = 0, streak = 0, locked = false;
+function startDrill() { queue = shuffle(byNum.slice(1).map(t => numOf.get(t.n))); got = tries = streak = 0; nextQ(); }
+function nextQ() {
+  locked = false; $('dMsg').textContent = ''; $('dMsg').className = 'msg'; $('dIn').value = '';
+  $('dBank').hidden = !bank; $('dType').hidden = bank;
+  if (!queue.length) { cur = 0; $('dNum').textContent = '—'; $('dMsg').textContent = `Done! ${fmt(got)} points out of ${tries} tries. Hit Restart or New numbers.`; $('dMsg').className = 'msg ok'; paint(); return; }
+  cur = queue.shift(); $('dNum').textContent = T.kind === 'flags' ? 'this flag' : '#' + cur;
+  if (T.kind === 'flags') renderFlags();
+  if (bank) $('dBank').innerHTML = active.map(t => t.n).sort().map(n => `<button class="chip" data-w="${esc(n)}">${esc(n)}</button>`).join('');
+  $('dScore').textContent = `${fmt(got)}/${tries}`; $('dNote').textContent = `Streak ${streak} · ${queue.length + 1} left`;
+  if (!bank && mode === 'drill' && matchMedia('(hover:hover)').matches) $('dIn').focus();
+  paint();
+}
+function answerDrill(g, chip) {
+  const it = byNum[cur]; locked = true; tries++; got += g;
+  const m = $('dMsg');
+  if (g === 1) { streak++; m.textContent = 'Correct — ' + it.n; m.className = 'msg ok'; }
+  else if (g === .5) { streak++; m.textContent = `Half point — it's spelled ${it.n}`; m.className = 'msg half'; }
+  else { streak = 0; m.textContent = `#${cur} is ${it.n}${it.h ? ' (' + it.h + ')' : ''}. It will come back.`; m.className = 'msg bad'; queue.splice(Math.min(queue.length, 3), 0, cur); }
+  if (chip) { chip.classList.add(g ? 'ok' : 'bad'); if (!g) [...$('dBank').children].find(b => b.dataset.w === it.n).classList.add('ok'); }
+  $('dScore').textContent = `${fmt(got)}/${tries}`;
+  setTimeout(nextQ, g === 1 ? 650 : 1900);
+}
+$('dBank').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c || locked || !cur) return; answerDrill(c.dataset.w === byNum[cur].n ? 1 : 0, c); });
+$('dType').addEventListener('submit', e => { e.preventDefault(); if (locked || !cur || !$('dIn').value.trim()) return; answerDrill(grade($('dIn').value, byNum[cur])); });
+$('skip').onclick = () => { if (cur) queue.push(cur); nextQ(); };
+$('dReset').onclick = startDrill;
+
+/* ---------- click quiz: find each place on the map ---------- */
+let QZ = {order: [], i: 0, tries: 0, res: new Map(), cur: null, cards: []};
+const qClass = it => { if (!it) return ''; const r = QZ.res.get(it.n); return r ? 'q' + r : (it === QZ.cur && QZ.tries >= 3 ? 'flash' : ''); };
+function startQuiz() { QZ = {order: shuffle(active), i: 0, tries: 0, res: new Map(), cur: null, cards: shuffle(active)}; $('qMsg').textContent = ''; $('qMsg').className = 'msg'; nextQuiz(); if (mode === 'quiz') layout(); }
+const canSpeak = 'speechSynthesis' in window;
+try { const v = store.get('voice'); if (v === false) $('qVoice').checked = false; } catch (e) {}
+let VOICES = [];
+function rankVoice(v) {
+  let r = 0; const n = v.name;
+  if (/natural|neural|premium|enhanced|wavenet|studio/i.test(n)) r += 60;
+  if (/^Google US English$/i.test(n)) r += 45; else if (/^Google/i.test(n)) r += 25;
+  if (/Samantha|Ava|Allison|Aria|Jenny|Zoe|Evan|Nathan|Susan|Joanna|Emma|Michelle|Christopher|Andrew|Brian/i.test(n)) r += 30;
+  if (/en[-_]US/i.test(v.lang)) r += 12; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) r += 6;
+  if (/compact|espeak|novelty|whisper|bad news|bells|bubbles|cellos|zarvox|trinoids|boing|albert|jester|organ|superstar|wobble/i.test(n)) r -= 80;
+  if (!v.localService) r += 5;
+  return r;
+}
+function loadVoices() {
+  if (!canSpeak) return;
+  VOICES = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  const sel = $('qVoiceSel'); if (!VOICES.length) { sel.hidden = true; return; }
+  const saved = store.get('voiceName');
+  sel.innerHTML = VOICES.map((v, i) => `<option value="${i}">${esc(v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, ' (natural)'))}${i === 0 ? ' — best' : ''}</option>`).join('');
+  const k = VOICES.findIndex(v => v.name === saved); sel.value = String(k >= 0 ? k : 0); sel.hidden = false;
+}
+if (canSpeak) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function say(it, force) {
+  if (!it || !canSpeak || !$('qVoice').checked || (mode !== 'quiz' && !force)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(it.say || it.n), v = VOICES[+$('qVoiceSel').value || 0];
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = .92; u.pitch = 1; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function nextQuiz() {
+  QZ.cur = QZ.order[QZ.i] || null; QZ.tries = 0;
+  const n = active.length, cnt = [1, 2, 3, 4].map(k => [...QZ.res.values()].filter(v => v === k).length);
+  cnt.forEach((v, k) => { $('qc' + (k + 1)).textContent = v; });
+  const done = QZ.res.size, pct = done ? Math.round(cnt[0] / done * 100) : 0;
+  $('qScore').textContent = done ? pct + '%' : '0%';
+  $('qNote').textContent = `${done} of ${n} done`;
+  const label = QZ.cur ? QZ.cur.n : 'All done!';
+  $('qName').textContent = label; $('tip').textContent = label;
+  if (QZ.cur) setTimeout(() => say(QZ.cur), 250);
+  $('qBan').textContent = QZ.cur ? 'Click: ' + QZ.cur.n : 'All done!'; $('qBanF').textContent = $('qBan').textContent;
+  if (!QZ.cur) {
+    const fin = Math.round(cnt[0] / n * 100);
+    $('qMsg').textContent = `Finished! ${fin}% on the first try. Hit Restart to go again.`; $('qMsg').className = 'msg ok'; $('tip').hidden = true;
+    if (region === 'all') { const key = T.id + ':quiz', old = store.get(key); if (old == null || fin > old) store.set(key, fin); }
+  }
+  paint();
+}
+function quizClick(it, el) {
+  if (!QZ.cur || !it || QZ.res.has(it.n)) return;
+  if (it === QZ.cur) {
+    const r = Math.min(QZ.tries, 3) + 1; QZ.res.set(it.n, r);
+    $('qMsg').textContent = r === 1 ? 'Correct!' : r === 4 ? `That was ${it.n}.` : `Got it on try ${r}.`; $('qMsg').className = 'msg ' + (r === 1 ? 'ok' : r === 4 ? 'bad' : 'half');
+    QZ.i++; nextQuiz();
+  } else {
+    QZ.tries++;
+    $('qMsg').textContent = `That's ${it.n}.` + (QZ.tries >= 3 ? ` Click the flashing one.` : ''); $('qMsg').className = 'msg bad';
+    if (el) { el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 450); }
+    paint();
+  }
+}
+function renderQuizMap() {
+  const u = unitsPerPx();
+  drawCities(u);
+  $('leads').innerHTML = ''; $('adots').innerHTML = ''; $('pulse').innerHTML = '';
+  $('badges').innerHTML = active.filter(t => T.kind !== 'area' || !t.fix).map(t => `<circle class="hit" data-i="${T.items.indexOf(t)}" cx="${t.p[0]}" cy="${t.p[1]}" r="${(T.kind === 'area' ? 6 : 7) * u}" stroke-width="${1.5 * u}"/>`).join('');
+  paint();
+}
+$('qRestart').onclick = startQuiz;
+$('qSay').onclick = () => say(QZ.cur);
+$('qSay').hidden = !canSpeak; $('qVoice').parentElement.hidden = !canSpeak;
+try { if (store.get('water')) $('water').checked = true; } catch (e) {}
+$('qVoiceSel').onchange = () => { const v = VOICES[+$('qVoiceSel').value]; if (v) store.set('voiceName', v.name); say(QZ.cur || T.items[0], true); };
+$('qVoice').onchange = () => { store.set('voice', $('qVoice').checked); if (!$('qVoice').checked && canSpeak) speechSynthesis.cancel(); };
+document.addEventListener('pointermove', e => {
+  const show = mode === 'quiz' && QZ.cur && !$('quiz').hidden && e.pointerType === 'mouse';
+  $('tip').hidden = !show; if (show) { $('tip').style.left = e.clientX + 'px'; $('tip').style.top = e.clientY + 'px'; }
+});
+document.addEventListener('pointerleave', () => { $('tip').hidden = true; });
+
+/* ---------- controls ---------- */
+function setMode(m) {
+  mode = m;
+  for (const [id, v] of [['mStudy', 'study'], ['mTest', 'test'], ['mQuiz', 'quiz'], ['mDrill', 'drill']]) $(id).setAttribute('aria-pressed', m === v);
+  $('study').hidden = m !== 'study'; $('test').hidden = m !== 'test'; $('drill').hidden = m !== 'drill'; $('qz').hidden = m !== 'quiz';
+  $('shuffle').hidden = m === 'study' || m === 'quiz'; $('bankSw').hidden = m === 'study' || m === 'quiz';
+  $('qBan').hidden = m !== 'quiz' || T.kind === 'flags'; $('qBanF').hidden = m !== 'quiz' || T.kind !== 'flags'; if (m !== 'quiz') { $('tip').hidden = true; if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
+  $('mapHint').textContent = '';
+  layout();
+}
+function setBank(b) { bank = b; $('bOn').setAttribute('aria-pressed', b); $('bOff').setAttribute('aria-pressed', !b); checked = false; buildTest(); startDrill(); paint(); }
+$('mStudy').onclick = () => setMode('study');
+$('mTest').onclick = () => setMode('test');
+$('mDrill').onclick = () => setMode('drill');
+$('mQuiz').onclick = () => { setMode('quiz'); say(QZ.cur); };
+$('bOn').onclick = () => setBank(true);
+$('bOff').onclick = () => setBank(false);
+$('region').onchange = e => { region = e.target.value; focusN = null; setup(); fitActive(); };
+$('shuffle').onclick = setup;
+$('cities').onchange = layout;
+$('water').onchange = () => { drawWater(); store.set('water', $('water').checked); };
+$('colors').onchange = paint;
+svg.addEventListener('click', e => {
+  if (mode === 'quiz') { const h = e.target.closest('.hit,.area,.rsv'); if (h && !moved && h.dataset.i != null) quizClick(T.items[h.dataset.i], h); return; }
+  const g = e.target.closest('.badge'), a = e.target.closest('.area');
+  const it = g ? T.items.find(x => x.n === g.dataset.t) : a ? T.items[a.dataset.i] : null;
+  if (!it || moved) return;
+  if (mode === 'study') return focusItem(it.n, true);
+  if (mode === 'test' && numOf.has(it.n)) { const f = field(numOf.get(it.n)); f.focus(); f.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+});
+
+/* ---------- zoom and pan ---------- */
+function applyVB() { svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); layout(); }
+function clampVB() { vb.x = Math.min(T.W - vb.w, Math.max(0, vb.x)); vb.y = Math.min(T.H - vb.h, Math.max(0, vb.y)); }
+function zoom(f, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2) {
+  const w = Math.min(T.W, Math.max(T.W / 8, vb.w * f)), h = w * T.H / T.W;
+  vb = {x: cx - (cx - vb.x) * w / vb.w, y: cy - (cy - vb.y) * h / vb.h, w, h}; clampVB(); applyVB();
+}
+function fitBox(x0, y0, x1, y1) {
+  const ar = T.H / T.W, w = Math.min(T.W, Math.max(T.W / 6, Math.max(x1 - x0, (y1 - y0) / ar) + 60)), h = w * ar;
+  vb = {x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h}; clampVB(); applyVB();
+}
+function fitActive() { if (region === 'all') { vb = {x: 0, y: 0, w: T.W, h: T.H}; applyVB(); return; } const xs = active.map(t => t.p[0]), ys = active.map(t => t.p[1]); fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)); }
+$('zoomBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'zin') zoom(.7); else if (b.id === 'zout') zoom(1 / .7);
+  else if (b.dataset.z === 'all') { vb = {x: 0, y: 0, w: T.W, h: T.H}; applyVB(); }
+  else { const z = T.zooms[+b.dataset.z].box; fitBox(z[0], z[1], z[2], z[3]); }
+});
+let drag = null, moved = false;
+svg.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y}; moved = false; });
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) { moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); }
+  if (!moved) return;
+  const u = unitsPerPx(); vb.x = drag.vx - (e.clientX - drag.x) * u; vb.y = drag.vy - (e.clientY - drag.y) * u; clampVB();
+  svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+});
+const endDrag = () => { if (drag) { const m = moved; drag = null; svg.classList.remove('drag'); if (m) { layout(); setTimeout(() => { moved = false; }, 0); } } };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('wheel', e => { if (!T) return; e.preventDefault(); const r = svg.getBoundingClientRect(), u = unitsPerPx(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, vb.x + (e.clientX - r.left) * u, vb.y + (e.clientY - r.top) * u); }, {passive: false});
+let lastW = 0;
+const ro = new ResizeObserver(() => { if (T && !$('quiz').hidden && svg.clientWidth !== lastW) { lastW = svg.clientWidth; layout(); } });
+ro.observe(svg);
+
+window.addEventListener('hashchange', route);
+loadLib().then(route);
+}
+</script>
+</body>
+</html>
