@@ -18,6 +18,13 @@ button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#071621)}
 [hidden]{display:none!important}
+#quiz:fullscreen{background:var(--bg);overflow:auto}
+.fs #quiz{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.fs #quiz header,.fs .bar,.fs main{max-width:none}
+.fs main{grid-template-columns:minmax(0,3fr) minmax(290px,1fr)}
+.fs #map{max-height:calc(100vh - 150px)}
+.fs .hint{display:none}
+@media(max-width:900px){.fs main{grid-template-columns:minmax(0,1fr)}.fs #map{max-height:calc(100vh - 210px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -183,6 +190,7 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
   <label><input type="checkbox" id="colors" checked> Region colors</label>
   <label id="citL"><input type="checkbox" id="cities"> Cities</label>
   <label id="watL"><input type="checkbox" id="water"> Rivers &amp; lakes</label>
+  <button id="fsBtn" style="margin-left:auto" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
 </div>
 <main>
 <section>
@@ -772,6 +780,19 @@ let lastW = 0;
 const ro = new ResizeObserver(() => { if (T && !$('quiz').hidden && svg.clientWidth !== lastW) { lastW = svg.clientWidth; layout(); } });
 ro.observe(svg);
 
+function setFS(on) {
+  document.body.classList.toggle('fs', on);
+  $('fsBtn').setAttribute('aria-pressed', on); $('fsBtn').querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+  setTimeout(layout, 60);
+}
+$('fsBtn').onclick = async () => {
+  const on = !document.body.classList.contains('fs');
+  if (on) { try { if ($('quiz').requestFullscreen) await $('quiz').requestFullscreen(); } catch (e) {} setFS(true); }
+  else { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} setFS(false); }
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fs')) setFS(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('fs') && !document.fullscreenElement) setFS(false); });
+window.addEventListener('hashchange', () => { if (!location.hash.slice(1) && document.body.classList.contains('fs')) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} setFS(false); } });
 window.addEventListener('hashchange', route);
 loadLib().then(route);
 }
