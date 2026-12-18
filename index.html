@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f2,#14110d);--ink:light-dark(#1e1a14,#f1ebe0);--mute:light-dark(#6b6257,#a89d8e);--sea:light-dark(#cfe3ef,#16303f);--land:light-dark(#f4ede0,#2a241c);--line:light-dark(#8a7f70,#6e6457);--res:#b5651d;--acc:light-dark(#0f5e8c,#5cb6ea);--ok:light-dark(#1d7a3a,#5fd38a);--half:light-dark(#b7791f,#f0b44c);--bad:light-dark(#c0392b,#ff7b6b);--card:light-dark(#fff,#1d1913);--edge:light-dark(#e4dccd,#3a3227);--nb:light-dark(#e6e1d6,#23201b);--mtn:light-dark(#c9bfa8,#4a4236);--soft:light-dark(#f3ede2,#262017)}
+:root{--sea2:light-dark(#d9ecf7,#173748);--sea3:light-dark(#b9d7ea,#10293a);--wave:light-dark(rgba(40,110,160,.16),rgba(150,200,230,.10));--lake1:light-dark(#a6d2ef,#2c6488);--lake2:light-dark(#73b0dc,#1f4d6c);--coast:light-dark(#eef7fc,#2a5670)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -24,7 +25,9 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 
 <style>
 .band{background:var(--acc);color:light-dark(#fff,#071621)}
-.band .in{max-width:1240px;margin:auto;padding:28px 20px 26px}
+.band{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 20%,light-dark(#1b78b0,#2a8cc6) 0%,var(--acc) 55%,light-dark(#0a3f60,#0f3b55) 100%)}
+.bart{position:absolute;right:-2%;top:-10%;height:130%;width:70%;opacity:.22}.bart path{fill:#fff;stroke:none}
+.band .in{position:relative;max-width:1240px;margin:auto;padding:34px 20px 32px}
 .band h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800}
 .band p{margin:8px 0 0;font-size:17px;max-width:60ch;opacity:.9}
 .lib{max-width:1240px;margin:auto;padding:22px 20px 50px}
@@ -34,9 +37,9 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .tcard{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:16px;min-height:0;font-weight:400;transition:transform .15s,box-shadow .15s}
 .tcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
-.tcard .pic{background:var(--sea);height:170px;display:grid;place-items:center;padding:12px}
+.tcard .pic{background:linear-gradient(160deg,var(--sea2),var(--sea3));height:170px;display:grid;place-items:center;padding:14px;position:relative}
 .tcard svg{width:100%;height:100%}
-.tcard .pic path{fill:var(--land);stroke:var(--acc);stroke-width:1.2;stroke-linejoin:round}
+.tcard .pic path{fill:var(--land);stroke:color-mix(in srgb,var(--acc) 70%,var(--ink));stroke-width:1;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(20,50,80,.3))}
 .tcard .txt{padding:14px 16px 16px;display:grid;gap:2px}
 .tcard .cat{font-size:13px;color:var(--mute)}
 .tcard b{font-size:20px;line-height:1.2}
@@ -47,7 +50,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 .cat{margin-bottom:28px}.cat h2{font-size:22px;margin:0 0 12px}
 </style>
 <div id="home">
-  <div class="band"><div class="in">
+  <div class="band"><svg class="bart" id="bandArt" viewBox="0 0 300 160" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><path d=""/></svg><div class="in">
     <h1>Map tests</h1>
     <p>Every geography test we do each year, in one place. Pick a map to study it, then test yourself with or without a word bank.</p>
   </div></div>
@@ -74,7 +77,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#
 main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:901px){main>section:first-child{position:sticky;top:10px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.mapbox{position:relative;background:var(--sea);border-radius:14px;overflow:hidden;border:1px solid var(--edge);touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.mapbox{position:relative;background:var(--sea);border-radius:16px;overflow:hidden;border:1px solid var(--edge);touch-action:none;box-shadow:0 6px 24px rgba(0,0,0,.08)}
 #map{display:block;width:100%;height:auto;max-height:80vh;cursor:grab;user-select:none}
 #map.drag{cursor:grabbing}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end;max-width:70%}
@@ -98,7 +101,10 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
 .qcounts i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .qcounts .c1 i{background:var(--q1)}.qcounts .c2 i{background:var(--q2)}.qcounts .c3 i{background:var(--q3)}.qcounts .c4 i{background:var(--q4)}
 .qcounts b{color:var(--ink)}
-.hit{fill:var(--card);stroke:var(--ink);cursor:pointer}
+.hit{fill:var(--card);stroke:var(--ink);cursor:pointer;transition:r .12s}
+.hit:hover{fill:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.burst{fill:none;stroke:var(--q1);animation:bu .7s ease-out forwards;pointer-events:none}@keyframes bu{from{opacity:1;stroke-width:5px}to{opacity:0;stroke-width:1px;r:42px}}
+.area,.rsv{transition:fill .18s}
 .qmode .area,.qmode .rsv{cursor:pointer}
 .area.q1,.rsv.q1,.hit.q1{fill:var(--q1)!important}.area.q2,.rsv.q2,.hit.q2{fill:var(--q2)!important}.area.q3,.rsv.q3,.hit.q3{fill:var(--q3)!important}.area.q4,.rsv.q4,.hit.q4{fill:var(--q4)!important}
 .qmode .area:hover:not(.q1):not(.q2):not(.q3):not(.q4){fill:color-mix(in srgb,var(--acc) 25%,var(--land))!important}
@@ -125,8 +131,15 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
 .rsv{fill:var(--res);stroke:light-dark(#7a3f0d,#e0a066);stroke-width:1.2;stroke-linejoin:round;opacity:.9}
 .dot{fill:var(--res);stroke:#fff;stroke-width:1.5}
 .adot{fill:var(--ink);stroke:var(--land)}
-.water{fill:light-dark(#9cc9e6,#24506b);stroke:light-dark(#4f8fbd,#5d9fca);stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.wglow{fill:none;stroke:light-dark(rgba(255,255,255,.85),rgba(120,190,235,.35));stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.water{fill:url(#wtr);stroke:light-dark(#3d7fb3,#6fb2dd);stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wshine{fill:none;stroke:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12));stroke-width:.6;transform:translate(.4px,.6px);vector-effect:non-scaling-stroke}
+#waterL{pointer-events:none}
 #waterL,#cityL{pointer-events:none}
+.city text{fill:var(--ink);stroke:light-dark(rgba(255,252,245,.92),rgba(30,26,20,.9));paint-order:stroke;stroke-linejoin:round;font-weight:600}.city.k1 text{font-weight:800;letter-spacing:.2px}.city.k3 text{font-weight:500;fill:light-dark(#3a342c,#d8d0c4)}
+.cdot1{fill:#fff;stroke:var(--ink)}.cdot2{fill:#fff;stroke:var(--ink)}.cdot3{fill:var(--ink);stroke:#fff}.cstar{fill:light-dark(#c0392b,#ff8a7a);stroke:#fff;stroke-linejoin:round}
+.coast1,.coast2{fill:none;stroke:var(--coast);stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}.coast1{stroke-width:5;opacity:.75}.coast2{stroke-width:13;opacity:.35}
+.shade{fill:url(#hill);pointer-events:none}
 .globe{fill:var(--sea);stroke:var(--line);stroke-width:1}
 .grat{fill:none;stroke:var(--ink);stroke-width:.5;opacity:.12}
 .states{stroke-width:.7}
@@ -134,6 +147,7 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
 .grat,.globe{vector-effect:non-scaling-stroke}
 .nb,.land,.area,.rsv,.river{vector-effect:non-scaling-stroke}
 .badge circle,.badge rect{fill:var(--card);stroke:var(--ink)}
+.badge circle{filter:drop-shadow(0 1px 1px rgba(0,0,0,.18))}
 .col .badge circle,.col .badge rect{stroke:var(--rc)}
 .badge.lab rect{fill:var(--ink)}.badge.lab text{fill:var(--bg);font-weight:700}
 .col .badge.lab rect{fill:var(--rc)}.col .badge.lab text{fill:#fff}
@@ -183,7 +197,7 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
 </section>
 
 <style>
-.panel{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:18px;box-shadow:0 6px 24px rgba(40,30,10,.06)}
 .panel h2{margin:0 0 8px;font-size:20px}
 .sub{color:var(--mute);font-size:15px;margin:0 0 10px}
 .score{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
@@ -236,10 +250,10 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
     <div class="score"><b id="qScore">0%</b><span id="qNote"></span></div>
     <div class="qcounts"><span class="c1"><i></i>First try <b id="qc1">0</b></span><span class="c2"><i></i>Second try <b id="qc2">0</b></span><span class="c3"><i></i>Third try <b id="qc3">0</b></span><span class="c4"><i></i>Missed <b id="qc4">0</b></span></div>
     <div class="msg" id="qMsg" aria-live="polite"></div>
-    <div class="acts"><button class="pri" id="qRestart">Restart</button><button id="qSay">Say it again</button></div>
+    <div class="acts"><button class="pri" id="qSkip">Skip for now</button><button id="qSay">Say it again</button><button id="qRestart">Restart</button></div>
     <label class="rule" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="qVoice" checked style="width:20px;height:20px"> Read the names out loud</label>
     <select id="qVoiceSel" aria-label="Voice" hidden style="width:100%;min-height:44px;border-radius:10px;border:1px solid var(--edge);background:var(--card);padding:0 10px;font-size:16px"></select>
-    <p class="rule">Green = first try, yellow = second, orange = third. After three misses the right one flashes red until you click it.</p>
+    <p class="rule">Green = first try, yellow = second, orange = third. After three misses the right one flashes red until you click it. Don't know one? Skip it (or press S) and it comes back at the end.</p>
   </div>
   <div id="drill" hidden>
     <h2>Which one is <span id="dNum">#</span>?</h2>
@@ -291,6 +305,7 @@ async function loadLib() {
 }
 function drawCards() {
   const q = norm($('q').value), list = LIB.filter(t => !q || norm(t.title + ' ' + t.sub + ' ' + t.cat).includes(q));
+  const ct = LIB.find(t => t.id === 'continents'); if (ct) $('bandArt').querySelector('path').setAttribute('d', safeD(ct.thumb));
   $('cnt').textContent = `${list.length} test${list.length === 1 ? '' : 's'}`;
   const card = t => {
     const b1 = store.get(t.id + ':bank'), b2 = store.get(t.id + ':type'), b3 = store.get(t.id + ':quiz'), best = [b3 != null && `Quiz ${b3}%`, b1 != null && `Word bank ${b1}%`, b2 != null && `Typed ${b2}%`].filter(Boolean).join(' · ');
@@ -356,15 +371,27 @@ function drawBase() {
   const shapes = T.items.map((it, i) => it.d
     ? `<path class="${T.kind === 'area' ? 'area' : 'rsv'}" data-i="${i}" style="--rc:${colOf(it)}" d="${safeD(it.d)}"/>`
     : `<circle class="dot" cx="${num(it.p[0])}" cy="${num(it.p[1])}" r="5"/>`).join('');
+  const GL = T.layers.some(l => l.c === 'globe');
+  const landD = [...T.layers.filter(l => l.t === 'path' && /nb|land/.test(l.c || '')).map(l => safeD(l.d)), ...(T.kind === 'area' ? T.items.map(it => safeD(it.d)) : [])].join(' ');
+  const globeD = GL ? safeD(T.layers.find(l => l.c === 'globe').d) : '';
   svg.innerHTML = `<defs>
- <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".25"/></filter>
- <radialGradient id="hill" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></radialGradient>
-</defs><rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="${T.layers.some(l => l.c === 'globe') ? 'var(--card)' : 'var(--sea)'}"/>${L}<g filter="url(#sh)">${shapes}</g>
+ <filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#2a3b4a" flood-opacity=".28"/></filter>
+ <radialGradient id="hill" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2a10" stop-opacity=".10"/></radialGradient>
+ <linearGradient id="seaG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" style="stop-color:var(--sea2)"/><stop offset="1" style="stop-color:var(--sea3)"/></linearGradient>
+ <pattern id="waves" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 7q3.5-4 7 0t7 0 7 0 7 0" fill="none" style="stroke:var(--wave)" stroke-width=".7"/></pattern>
+ <linearGradient id="wtr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lake1)"/><stop offset="1" style="stop-color:var(--lake2)"/></linearGradient>
+ ${GL ? `<clipPath id="gclip"><path d="${globeD}"/></clipPath>` : ''}
+</defs>
+<rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="${GL ? 'var(--card)' : 'url(#seaG)'}"/>
+${GL ? `<path d="${globeD}" fill="url(#seaG)"/>` : ''}
+<g${GL ? ' clip-path="url(#gclip)"' : ''}><rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="url(#waves)"/>
+<path class="coast2" d="${landD}"/><path class="coast1" d="${landD}"/></g>
+${L}<g filter="url(#sh)">${shapes}</g><path class="shade" d="${landD}"/>
 <g transform="translate(${W - 50} ${50})"><circle r="20" fill="var(--card)" stroke="var(--line)"/><path d="M0 -15L6 4L0 0L-6 4Z" fill="var(--ink)"/><text y="14" font-size="10" font-weight="800" text-anchor="middle" fill="var(--ink)">N</text></g>
-<g id="waterL"></g><g id="cityL"></g><g id="adots"></g><g id="leads"></g><g id="pulse"></g><g id="badges"></g>`;
+<g id="waterL"></g><g id="cityL"></g><g id="adots"></g><g id="leads"></g><g id="pulse"></g><g id="badges"></g><g id="fx"></g>`;
   drawWater();
 }
-function drawWater() { const g = $('waterL'); if (g) g.innerHTML = $('water').checked && T.extras && T.extras.water ? `<path class="water" d="${safeD(T.extras.water)}"/>` : ''; }
+function drawWater() { const g = $('waterL'); if (!g) return; const d = $('water').checked && T.extras && T.extras.water ? safeD(T.extras.water) : ''; g.innerHTML = d ? `<path class="wglow" d="${d}"/><path class="water" d="${d}"/><path class="wshine" d="${d}"/>` : ''; }
 
 function setup() {
   active = T.items.filter(t => region === 'all' || t.g === region);
@@ -447,7 +474,12 @@ $('flagBox').addEventListener('click', e => {
 });
 function drawCities(u) {
   const list = (T.extras && T.extras.cities) || ((T.layers.find(l => l.t === 'cities') || {}).list) || [];
-  $('cityL').innerHTML = $('cities').checked ? list.map(c => `<g><circle cx="${num(c.p[0])}" cy="${num(c.p[1])}" r="${3 * u}" fill="var(--ink)" stroke="var(--land)" stroke-width="${u}"/><text x="${num(c.p[0]) + 5 * u}" y="${num(c.p[1]) + 4 * u}" font-size="${11.5 * u}" font-weight="600" fill="var(--ink)" stroke="var(--land)" stroke-width="${3 * u}" paint-order="stroke">${esc(c.n)}</text></g>`).join('') : '';
+  const star = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(2) + ' ' + (y + q * Math.sin(a)).toFixed(2); } return d + 'Z'; };
+  $('cityL').innerHTML = $('cities').checked ? list.map(c => {
+    const x = num(c.p[0]), y = num(c.p[1]), k = c.k || 2, fs = [0, 12.5, 11.3, 10.3][k] * u, rr = [0, 4.6, 3.6, 2.7][k] * u;
+    const mark = c.cap ? `<path class="cstar" d="${star(x, y, rr * 1.7)}" stroke-width="${1.1 * u}"/>` : k === 1 ? `<circle class="cdot1" cx="${x}" cy="${y}" r="${rr}" stroke-width="${1.8 * u}"/><circle cx="${x}" cy="${y}" r="${rr * .38}" fill="var(--ink)"/>` : `<circle class="cdot${k}" cx="${x}" cy="${y}" r="${rr}" stroke-width="${1.2 * u}"/>`;
+    return `<g class="city k${k}">${mark}<text x="${x + rr + 3.5 * u}" y="${y + fs * .35}" font-size="${fs}" stroke-width="${3.4 * u}">${esc(c.n)}</text></g>`;
+  }).join('') : '';
 }
 function paint() {
   if (!T) return;
@@ -580,9 +612,9 @@ $('skip').onclick = () => { if (cur) queue.push(cur); nextQ(); };
 $('dReset').onclick = startDrill;
 
 /* ---------- click quiz: find each place on the map ---------- */
-let QZ = {order: [], i: 0, tries: 0, res: new Map(), cur: null, cards: []};
+let QZ = {order: [], i: 0, tries: 0, res: new Map(), cur: null, cards: [], skipped: new Set()};
 const qClass = it => { if (!it) return ''; const r = QZ.res.get(it.n); return r ? 'q' + r : (it === QZ.cur && QZ.tries >= 3 ? 'flash' : ''); };
-function startQuiz() { QZ = {order: shuffle(active), i: 0, tries: 0, res: new Map(), cur: null, cards: shuffle(active)}; $('qMsg').textContent = ''; $('qMsg').className = 'msg'; nextQuiz(); if (mode === 'quiz') layout(); }
+function startQuiz() { QZ = {order: shuffle(active), i: 0, tries: 0, res: new Map(), cur: null, cards: shuffle(active), skipped: new Set()}; $('qMsg').textContent = ''; $('qMsg').className = 'msg'; nextQuiz(); if (mode === 'quiz') layout(); }
 const canSpeak = 'speechSynthesis' in window;
 try { const v = store.get('voice'); if (v === false) $('qVoice').checked = false; } catch (e) {}
 let VOICES = [];
@@ -620,11 +652,13 @@ function nextQuiz() {
   cnt.forEach((v, k) => { $('qc' + (k + 1)).textContent = v; });
   const done = QZ.res.size, pct = done ? Math.round(cnt[0] / done * 100) : 0;
   $('qScore').textContent = done ? pct + '%' : '0%';
-  $('qNote').textContent = `${done} of ${n} done`;
+  const sk = [...QZ.skipped].filter(x => !QZ.res.has(x)).length;
+  $('qNote').textContent = `${done} of ${n} done` + (sk ? ` · ${sk} skipped, coming back later` : '');
+  $('qSkip').disabled = !QZ.cur || QZ.order.length - QZ.i < 2;
   const label = QZ.cur ? QZ.cur.n : 'All done!';
   $('qName').textContent = label; $('tip').textContent = label;
   if (QZ.cur) setTimeout(() => say(QZ.cur), 250);
-  $('qBan').textContent = QZ.cur ? 'Click: ' + QZ.cur.n : 'All done!'; $('qBanF').textContent = $('qBan').textContent;
+  $('qBan').textContent = QZ.cur ? 'Click: ' + QZ.cur.n + (QZ.skipped.has(QZ.cur.n) ? '  (skipped earlier)' : '') : 'All done!'; $('qBanF').textContent = $('qBan').textContent;
   if (!QZ.cur) {
     const fin = Math.round(cnt[0] / n * 100);
     $('qMsg').textContent = `Finished! ${fin}% on the first try. Hit Restart to go again.`; $('qMsg').className = 'msg ok'; $('tip').hidden = true;
@@ -637,6 +671,7 @@ function quizClick(it, el) {
   if (it === QZ.cur) {
     const r = Math.min(QZ.tries, 3) + 1; QZ.res.set(it.n, r);
     $('qMsg').textContent = r === 1 ? 'Correct!' : r === 4 ? `That was ${it.n}.` : `Got it on try ${r}.`; $('qMsg').className = 'msg ' + (r === 1 ? 'ok' : r === 4 ? 'bad' : 'half');
+    if (T.kind !== 'flags' && $('fx')) { const u = unitsPerPx(); const b = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); b.setAttribute('class', 'burst'); b.setAttribute('cx', it.p[0]); b.setAttribute('cy', it.p[1]); b.setAttribute('r', 10 * u); b.style.stroke = r === 1 ? 'var(--q1)' : r === 2 ? 'var(--q2)' : r === 3 ? 'var(--q3)' : 'var(--q4)'; $('fx').appendChild(b); setTimeout(() => b.remove(), 750); }
     QZ.i++; nextQuiz();
   } else {
     QZ.tries++;
@@ -653,6 +688,14 @@ function renderQuizMap() {
   paint();
 }
 $('qRestart').onclick = startQuiz;
+function skipQuiz() {
+  if (!QZ.cur || QZ.order.length - QZ.i < 2) return;
+  const c = QZ.order.splice(QZ.i, 1)[0]; QZ.order.push(c); QZ.skipped.add(c.n);
+  $('qMsg').textContent = `Skipped ${c.n}. It will come back at the end.`; $('qMsg').className = 'msg';
+  nextQuiz();
+}
+$('qSkip').onclick = skipQuiz;
+document.addEventListener('keydown', e => { if (mode === 'quiz' && !$('quiz').hidden && (e.key === 's' || e.key === 'S') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) skipQuiz(); });
 $('qSay').onclick = () => say(QZ.cur);
 $('qSay').hidden = !canSpeak; $('qVoice').parentElement.hidden = !canSpeak;
 try { if (store.get('water')) $('water').checked = true; } catch (e) {}
