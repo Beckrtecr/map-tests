@@ -131,6 +131,7 @@ main{max-width:1400px;margin:auto;padding:0 20px 40px;display:grid;grid-template
 .cty{fill:var(--mute);font-size:14px;font-weight:700;letter-spacing:3px;text-anchor:middle;opacity:.7}
 .area{stroke:var(--line);stroke-width:.8;stroke-linejoin:round;fill:var(--land);cursor:pointer}
 .col .area{fill:color-mix(in srgb,var(--rc) 22%,var(--land))}
+.wt .area,.wt.col .area{fill:url(#wtr);stroke:light-dark(#3d7fb3,#6fb2dd)}
 .area.hot{fill:var(--acc)!important;opacity:.85}
 .area.ok{fill:color-mix(in srgb,var(--ok) 45%,var(--land))!important}
 .area.half{fill:color-mix(in srgb,var(--half) 50%,var(--land))!important}
@@ -359,7 +360,7 @@ function openTest() {
   const FL = T.kind === 'flags';
   $('flagBox').hidden = !FL; $('mapBox').hidden = FL; $('mapHint').hidden = FL; $('colors').parentElement.hidden = FL;
   if (FL) { T.W = 1000; T.H = 640; T.items.forEach(it => { it.p = [0, 0]; it.src = flagSrc(it.svg); }); }
-  svg.classList.toggle('kpt', T.kind === 'point');
+  svg.classList.toggle('kpt', T.kind === 'point'); svg.classList.toggle('wt', !!T.water);
   if (!FL) drawBase(); else svg.innerHTML = '<g id="cityL"></g><g id="adots"></g><g id="leads"></g><g id="pulse"></g><g id="badges"></g>';
   setup(); setMode('study');
 }
